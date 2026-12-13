@@ -137,7 +137,11 @@ impl ksni::Tray for DiTray {
 
 pub fn spawn_service(tx: Sender<TrayCommand>) -> Result<Handle<DiTray>, ksni::Error> {
     icons::install_user_icons();
+    // Ve flatpaku má každá aplikace PID 2, takže jméno org.kde.StatusNotifierItem-2-1
+    // by sdílela s ostatními sandboxovanými aplikacemi (PinkSky…) a navzájem by si
+    // ikonu přebíraly. Proto se registrujeme pod unikátním jménem spojení.
     DiTray::new(tx)
+        .disable_dbus_name(true)
         .assume_sni_available(true)
         .spawn()
 }
